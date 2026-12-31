@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Memory Book - Happy New Year, Eve!</title>
+    <style>
+        :root {
+            --bg-color: #12071f;
+            --page-bg: rgba(255, 255, 255, 0.07);
+            --text-color: #ffe4ec;
+            --accent: #ff69b4;
+            --gold: #ffd700;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Helvetica Neue', sans-serif;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Floating Background Particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: floatUp 10s infinite linear;
+            opacity: 0.5;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            50% { opacity: 0.7; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+
+        /* Navigation / Progress */
+        .nav-hint {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 105, 180, 0.3);
+            backdrop-filter: blur(8px);
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            z-index: 100;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            pointer-events: none;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* Cover Page */
+        .cover {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+            z-index: 2;
+            background: radial-gradient(circle, rgba(45, 15, 75, 0.8) 0%, rgba(18, 7, 31, 0.95) 100%);
+        }
+
+        .cover h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(45deg, #ff9a9e, #fecfef, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(255, 154, 158, 0.5);
+        }
+
+        .cover p {
+            font-size: 1.3rem;
+            max-width: 600px;
+            line-height: 1.8;
+            margin-bottom: 2.5rem;
+            font-weight: 300;
+        }
+
+        .scroll-btn {
+            padding: 1rem 2.5rem;
+            background: linear-gradient(45deg, var(--accent), #ff1493);
+            border: none;
+            border-radius: 30px;
+            color: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(255, 20, 147, 0.5);
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-decoration: none;
+        }
+
+        .scroll-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(255, 20, 147, 0.8);
+        }
+
+        /* Memory Book Pages */
+        .book-container {
+            position: relative;
+            z-index: 2;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .page {
+            min-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 6rem;
+            background: var(--page-bg);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 3rem 2rem;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+            transition: transform 0.5s ease;
+        }
+
+        .page:hover {
+            border-color: rgba(255, 105, 180, 0.4);
+        }
+
+        .page-number {
+            align-self: flex-start;
+            font-size: 1.2rem;
+            color: var(--gold);
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            letter-spacing: 2px;
+        }
+
+        /* Huge Photo Frame */
+        .huge-photo-frame {
+            width: 100%;
+            max-height: 70vh;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7);
+            position: relative;
+            margin-bottom: 2rem;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .huge-photo-frame img {
+            width: 100%;
+            height: 100%;
+            max-height: 70vh;
+            object-fit: cover;
+            display: block;
+            filter: contrast(103%) brightness(98%);
+            transition: transform 0.8s ease;
+        }
+
+        .huge-photo-frame:hover img {
+            transform: scale(1.03);
+        }
+
+        /* Caption / Pin Note */
+        .pin-note {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 5px solid var(--accent);
+            padding: 1.5rem 2rem;
+            border-radius: 0 15px 15px 0;
+            width: 100%;
+            position: relative;
+        }
+
+        .pin-note::before {
+            content: '📌';
+            position: absolute;
+            top: -15px;
+            left: -15px;
+            font-size: 1.8rem;
+            filter: drop-shadow(0 5px 5px rgba(0,0,0,0.5));
+        }
+
+        .pin-note h3 {
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+            font-size: 1.4rem;
+        }
+
+        .pin-note p {
+            font-size: 1.15rem;
+            line-height: 1.7;
+            color: #fff;
+            font-weight: 300;
+        }
+
+        /* Ending Page */
+        .ending {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: linear-gradient(to top, rgba(255, 105, 180, 0.15), transparent);
+            border-radius: 25px;
+            margin-top: 4rem;
+        }
+
+        .ending h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--gold);
+        }
+
+        .ending p {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+        }
+
+        .heart-btn {
+            font-size: 2rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            animation: beat 1s infinite alternate;
+        }
+
+        @keyframes beat {
+            from { transform: scale(1); }
+            to { transform: scale(1.3); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="particles" id="particles"></div>
+    <div class="nav-hint">📜 Scroll through our memories</div>
+
+    <!-- Cover Section -->
+    <section class="cover">
+        <h1>Our Memory Book</h1>
+        <p>
+            Happy New Year, Eve Kageni! ❤️<br>
+            I gathered 13 of our favorite moments to look back on as we step into a brand new, prosperous year together.
+        </p>
+        <a href="#page1" class="scroll-btn">Open Album</a>
+    </section>
+
+    <!-- Memory Book Pages Container -->
+    <main class="book-container">
+        
+        <!-- Page 1 -->
+        <article class="page" id="page1">
+            <div class="page-number">MEMORY 01 / 13</div>
+            <div class="huge-photo-frame">
+                <img src="photo1.jpg" alt="Memory 1">
+            </div>
+            <div class="pin-note">
+                <h3>The Beginning of Us</h3>
+                <p>Did you smell them that day they say smells induce strong memories well I know what am getting you for the rest of my life/p>
+            </div>
+        </article>
+
+        <!-- Page 2 -->
+        <article class="page">
+            <div class="page-number">MEMORY 02 / 13</div>
+            <div class="huge-photo-frame">
+                <img src="photo2.jpg" alt="Memory 2">
+            </div>
+            <div class="pin-note">
+                <h3>Unforgettable Laughter</h3>
+                <p>Every time I look at this Iremember exactly how I felt and Exploring the world with you is the greatest adventure.</p>
+            </div>
+        </article>
+
+        <!-- Page 3 -->
+        <article class="page">
+            <div class="page-number">MEMORY 03 / 13</div>
+            <div class="huge-photo-frame">
+                <img src="photo3.jpg" alt="Memory 3">
+            </div>
+            <div class="pin-note">
+                <h3>A Quiet Moment</h3>
+                <p>Even in silence, just being next to you is my favorite place to be.</p>
+            </div>
+        </article>
+
+        <!-- Page 4 -->
+        <article class="page">
+            <div class="page-number">MEMORY 04 / 13</div>
+            <div class="huge-photo-frame">
+                <img src="photo4.jpg" alt="Memory 4">
+            </div>
+            <div class="pin-note">
+                <h3>Adventure Time</h3>
+                <p>Even when am facing your back I cant keep my eyes off you.</p>
+            </div>
+        </article>
+
+        <!-- Page 5 -->
+        <article class="page">
+            <div class="page-number">MEMORY 05 / 13</div>
+            <div class="huge-photo-frame">
+                <img src="photo5.jpg" alt="Memory 5">
+            </div>
+            <div class="pin-note">
+                <h3>That Golden Hour</h3>
+                <p> The lighting was perfect, but your smile outshone everything.</p>
+            </div>
+        </article>
+
+        <!-- Page 6 -->
+        <article class="page">
+            <div class="page-number">MEMORY 06 / 13</div>
+            <div class="huge-photo-frame">
+                <img src="photo6.jpg" alt="Memory 6">
+            </div>
+            <div class="pin-note">
+                <h3>Simple Joys</h3>
+                <p>I have this memory ingraved on my soul i was soo happy to see you vibrate with joy and that smile may it never dull. It's the little things we do together that mean the most to me.</p>
+            </div>
+        </article>
+
+        <!-- Page 7 -->
+        <article class="page">
+            <div class="page-number">MEMORY 07 / 13</div>
+            <div class="huge-photo-frame">
+                <img src="photo7.jpg" alt="Memory 7">
+            </div>
+            <div class="pin-note">
+                <h3>Through It All</h3>
+                <p>Wish I was the pillow you rest your head on everyday. Thank you for always being my rock and my safe haven.</p>
+            </div>
+        </article>
+
+        <!-- Page 8 -->
+        <article class="page">
+            <div class="page-number">MEMORY 08 / 13</div>
+            <div class="huge-photo-frame">
+                <img src="photo8.jpg" alt="Memory 8">
+            </div>
+            <div class="pin-note">
+                <h3>Dancing in the Rain</h3>
+                <p>I am really grateful to have meet an angle while alive. No matter the weather, you bring the sunshine.</p>
+            </div>
+        </article>
+
+        <!-- Page 9 -->
+        <article class="page">
+            <div class="page-number">MEMORY 09 / 13</div>
+            <div class="huge-photo-frame">
+                <img src="photo9.jpg" alt="Memory 9">
+            </div>
+            <div class="pin-note">
+                <h3>A Night to Remember</h3>
+                <p>The roses and your vibrance made this shot epic.</p>
+            </div>
+        </article>
+
+        <!-- Page 10 -->
+        <article class="page">
+            <div class="page-number">MEMORY 10 / 13</div>
+            <div class="huge-photo-frame">
+                <img src="photo10.jpg" alt="Memory 10">
+            </div>
+            <div class="pin-note">
+                <h3>Sweet Treats</h3>
+                <p> Life is so much sweeter because you're in it. You know what else is sweet YOU. I couldn`t taste the ice cream that day not because it was too cold but compared to you my taste burds were not impresed.</p>
+            </div>
+        </article>
+
+        <!-- Page 11 -->
+        <article class="page">
+            <div class="page-number">MEMORY 11 / 13</div>
+            <div class="huge-photo-frame">
+                <img src="photo11.jpg" alt="Memory 11">
+            </div>
+            <div class="pin-note">
+                <h3>Cozy Days</h3>
+                <p>Happy birthday momma you deserve not only two birthdays. Nothing beats lazy days spent just talking and laughing with you.</p>
+            </div>
+        </article>
+
+        <!-- Page 12 -->
+        <article class="page">
+            <div class="page-number">MEMORY 12 / 13</div>
+            <div class="huge-photo-frame">
+                <img src="photo12.jpg" alt="Memory 12">
+            </div>
+            <div class="pin-note">
+                <h3>Looking Forward</h3>
+                <p>Like the stars your beauty cant be writen on paper with pens but on the canvas that is the sky. Every step forward with you feels completely right.</p>
+            </div>
+        </article>
+
+        <!-- Page 13 -->
+        <article class="page">
+            <div class="page-number">MEMORY 13 / 13</div>
+            <div class="huge-photo-frame">
+                <img src="photo13.jpg" alt="Memory 13">
+            </div>
+            <div class="pin-note">
+                <h3>Here's to the Future</h3>
+                <p>You are beautiful, sexy and mot of all God`s best creation. Thirteen memories down, and a lifetime more to make.</p>
+            </div>
+        </article>
+
+        <!-- Ending Note -->
+        <section class="ending">
+            <h2>To a Happy & Prosperous New Year!</h2>
+            <p>I love you, Eve. Let's make this year the best one yet.</p>
+            <button class="heart-btn" onclick="triggerLove()">❤️</button>
+        </section>
+
+    </main>
+
+    <script>
+        // Generate floating background particles
+        const particlesContainer = document.getElementById('particles');
+        const particleCount = 40;
+
+        for (let i = 0; i < particleCount; i++) {
+            createParticle();
+        }
+
+        function createParticle() {
+            const p = document.createElement('div');
+            p.classList.add('particle');
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.width = Math.random() * 6 + 2 + 'px';
+            p.style.height = p.style.width;
+            p.style.animationDuration = Math.random() * 8 + 6 + 's';
+            p.style.animationDelay = Math.random() * 5 + 's';
+            
+            const colors = ['#ff69b4', '#ffd1dc', '#ffd700', '#fff'];
+            p.style.background = colors[Math.floor(Math.random() * colors.length)];
+
+            particlesContainer.appendChild(p);
+        }
+
+        // Interactive burst on heart click
+        function triggerLove() {
+            for (let i = 0; i < 30; i++) {
+                setTimeout(createHeartParticle, i * 30);
+            }
+        }
+
+        function createHeartParticle() {
+            const p = document.createElement('div');
+            p.innerHTML = '❤️';
+            p.style.position = 'fixed';
+            p.style.left = '50%';
+            p.style.bottom = '100px';
+            p.style.fontSize = Math.random() * 20 + 15 + 'px';
+            p.style.pointerEvents = 'none';
+            p.style.zIndex = '1000';
+            
+            const angle = Math.random() * Math.PI;
+            const dist = Math.random() * 300 + 100;
+            const destX = (Math.cos(angle) * dist) * (Math.random() > 0.5 ? 1 : -1);
+            const destY = -Math.sin(angle) * dist;
+
+            p.animate([
+                { transform: 'translate(-50%, 0) scale(0.5)', opacity: 1 },
+                { transform: `translate(calc(-50% + ${destX}px), ${destY}px) scale(1.2)`, opacity: 0 }
+            ], {
+                duration: 1500,
+                easing: 'ease-out'
+            });
+
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 1500);
+        }
+    </script>
+</body>
+</html>
